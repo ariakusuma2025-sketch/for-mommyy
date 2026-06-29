@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Kamu ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe0ec 50%, #ffc0e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Canvas untuk partikel di background */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Container utama */
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            animation: floatTitle 3s ease-in-out infinite;
+        }
+
+        /* Animasi floating judul */
+        @keyframes floatTitle {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Judul */
+        .title {
+            font-size: clamp(2rem, 8vw, 4rem);
+            font-weight: 700;
+            color: #d63384;
+            margin-bottom: 40px;
+            text-shadow: 0 4px 15px rgba(214, 51, 132, 0.2);
+            letter-spacing: 2px;
+        }
+
+        /* Tombol utama */
+        .main-btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1493 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.4);
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(255, 20, 147, 0.6);
+            filter: brightness(1.1);
+        }
+
+        .main-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Glow effect */
+        .main-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .main-btn:hover::before {
+            left: 100%;
+        }
+
+        /* Popup/Modal */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe0ec 100%);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 20px 60px rgba(214, 51, 132, 0.3);
+            z-index: 100;
+            animation: popupShow 0.5s ease-out forwards;
+            border: 2px solid #ff1493;
+        }
+
+        @keyframes popupShow {
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .popup.hide {
+            animation: popupHide 0.5s ease-out forwards;
+        }
+
+        @keyframes popupHide {
+            to {
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .popup-text {
+            font-size: 1.2rem;
+            color: #d63384;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 15px;
+            flex-direction: column;
+        }
+
+        .popup-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1493 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 20, 147, 0.3);
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.5);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #ffc0e0 0%, #ffb3d9 100%);
+            color: #d63384;
+            box-shadow: 0 8px 20px rgba(214, 51, 132, 0.2);
+        }
+
+        .btn-no:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(214, 51, 132, 0.4);
+        }
+
+        /* Modal Backdrop */
+        .popup::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: -1;
+        }
+
+        /* Success message */
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1493 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            z-index: 110;
+            text-align: center;
+            animation: successShow 0.6s ease-out;
+            box-shadow: 0 20px 60px rgba(255, 20, 147, 0.4);
+        }
+
+        @keyframes successShow {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Partikel hati ledakan */
+        .heart-burst {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        @keyframes burstMove {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0) rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .title {
+                margin-bottom: 30px;
+            }
+
+            .main-btn {
+                padding: 15px 40px;
+            }
+
+            .popup {
+                width: 85%;
+                padding: 30px 20px;
+            }
+
+            .popup-text {
+                font-size: 1rem;
+            }
+
+            .popup-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas untuk partikel background -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Container Utama -->
+    <div class="container">
+        <h1 class="title">Untuk Kamu ❤️</h1>
+        <button class="main-btn" id="mainBtn">Klik Aku 💖</button>
+    </div>
+
+    <!-- Popup Modal -->
+    <div class="popup" id="popup">
+        <p class="popup-text">Aku minta maaf kalo aku bikin kamu kesel, maafin aku ya? ❤️🥺</p>
+        <div class="popup-buttons">
+            <button class="popup-btn btn-yes" id="btnYes">Iya, aku maafin 🤍</button>
+            <button class="popup-btn btn-no" id="btnNo">Masih ngambek 😤</button>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        Makasih yaa, kamu memang yang paling baik ❤️🥰
+    </div>
+
+    <script>
+        // ===== PARTIKEL BACKGROUND =====
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+
+        class BackgroundParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 15 + 10;
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotationSpeed;
+
+                if (this.x < 0) this.x = canvas.width;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.y < 0) this.y = canvas.height;
+                if (this.y > canvas.height) this.y = 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.fillStyle = `rgba(255, 107, 157, ${this.opacity})`;
+                ctx.font = `${this.size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('❤', 0, 0);
+                ctx.restore();
+            }
+        }
+
+        // Inisialisasi partikel background
+        function initBackgroundParticles() {
+            particles = [];
+            for (let i = 0; i < 15; i++) {
+                particles.push(new BackgroundParticle());
+            }
+        }
+
+        // Animasi loop background
+        function animateBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            requestAnimationFrame(animateBackground);
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        initBackgroundParticles();
+        animateBackground();
+
+        // ===== MAIN BUTTON FUNCTIONALITY =====
+        const mainBtn = document.getElementById('mainBtn');
+        const popup = document.getElementById('popup');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const successMessage = document.getElementById('successMessage');
+
+        mainBtn.addEventListener('click', (e) => {
+            createHeartBurst(e);
+            playRomanticMusic();
+            
+            setTimeout(() => {
+                showPopup();
+            }, 2000);
+        });
+
+        // ===== HEART BURST EFFECT =====
+        function createHeartBurst(event) {
+            const rect = mainBtn.getBoundingClientRect();
+            const startX = rect.left + rect.width / 2;
+            const startY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 100; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-burst';
+                heart.innerHTML = '❤️';
+
+                const angle = (Math.PI * 2 * i) / 100;
+                const velocity = Math.random() * 3 + 2;
+                const tx = Math.cos(angle) * velocity * 150;
+                const ty = Math.sin(angle) * velocity * 150;
+
+                heart.style.left = startX + 'px';
+                heart.style.top = startY + 'px';
+                heart.style.setProperty('--tx', tx + 'px');
+                heart.style.setProperty('--ty', ty + 'px');
+                heart.style.animation = `burstMove ${6 + Math.random() * 2}s ease-out forwards`;
+
+                document.body.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 8000);
+            }
+        }
+
+        // ===== POPUP FUNCTIONS =====
+        function showPopup() {
+            popup.style.display = 'block';
+        }
+
+        function hidePopup() {
+            popup.classList.add('hide');
+            setTimeout(() => {
+                popup.style.display = 'none';
+                popup.classList.remove('hide');
+            }, 500);
+        }
+
+        btnYes.addEventListener('click', () => {
+            hidePopup();
+            createConfetti();
+            setTimeout(() => {
+                successMessage.style.display = 'block';
+            }, 500);
+        });
+
+        btnNo.addEventListener('click', (e) => {
+            // Tombol akan menghindar
+            makeButtonEvasive(btnNo, e);
+        });
+
+        // ===== EVASIVE BUTTON =====
+        function makeButtonEvasive(button, event) {
+            const moveButton = (e) => {
+                if (button.style.position !== 'fixed') {
+                    button.style.position = 'fixed';
+                }
+
+                const randomX = Math.random() * (window.innerWidth - 150);
+                const randomY = Math.random() * (window.innerHeight - 50);
+
+                button.style.left = randomX + 'px';
+                button.style.top = randomY + 'px';
+            };
+
+            button.addEventListener('mousemove', moveButton);
+            
+            // Juga untuk touch (mobile)
+            button.addEventListener('touchstart', (e) => {
+                moveButton(e);
+                // Hapus event setelah beberapa detik
+                setTimeout(() => {
+                    button.removeEventListener('mousemove', moveButton);
+                    button.removeEventListener('touchstart', arguments.callee);
+                }, 8000);
+            });
+
+            setTimeout(() => {
+                button.removeEventListener('mousemove', moveButton);
+            }, 8000);
+        }
+
+        // ===== CONFETTI & LOVE RAIN =====
+        function createConfetti() {
+            const confettiPieces = 80;
+            
+            for (let i = 0; i < confettiPieces; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.innerHTML = i % 2 === 0 ? '💕' : '✨';
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-50px';
+                    confetti.style.fontSize = Math.random() * 20 + 15 + 'px';
+                    confetti.style.zIndex = 60;
+                    confetti.style.pointerEvents = 'none';
+                    confetti.style.opacity = 1;
+
+                    document.body.appendChild(confetti);
+
+                    const xVelocity = (Math.random() - 0.5) * 4;
+                    const yVelocity = Math.random() * 2 + 2;
+                    let y = -50;
+                    let x = parseFloat(confetti.style.left);
+
+                    const fall = setInterval(() => {
+                        y += yVelocity;
+                        x += xVelocity;
+                        confetti.style.top = y + 'px';
+                        confetti.style.left = x + 'px';
+                        confetti.style.opacity = 1 - y / window.innerHeight;
+
+                        if (y > window.innerHeight) {
+                            clearInterval(fall);
+                            confetti.remove();
+                        }
+                    }, 30);
+                }, i * 15);
+            }
+        }
+
+        // ===== ROMANTIC MUSIC =====
+        function playRomanticMusic() {
+            // Membuat elemen audio dengan data URL untuk musik sederhana
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Membuat melodi romantis sederhana menggunakan Web Audio API
+            const playNote = (frequency, duration, time) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = frequency;
+                osc.type = 'sine';
+                
+                gain.gain.setValueAtTime(0.3, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + duration);
+                
+                osc.start(time);
+                osc.stop(time + duration);
+            };
+
+            const now = audioContext.currentTime;
+            const tempo = 0.3;
+
+            // Melodi sederhana (C major scale)
+            const melody = [
+                { freq: 262, duration: tempo },      // C
+                { freq: 294, duration: tempo },      // D
+                { freq: 330, duration: tempo },      // E
+                { freq: 349, duration: tempo * 2 },  // F
+                { freq: 330, duration: tempo },      // E
+                { freq: 294, duration: tempo },      // D
+                { freq: 262, duration: tempo * 2 },  // C
+            ];
+
+            let time = now;
+            melody.forEach(note => {
+                playNote(note.freq, note.duration, time);
+                time += note.duration;
+            });
+        }
+
+        // Alternatif: Gunakan audio HTML jika ingin musik lebih bagus
+        // Uncomment dibawah untuk menggunakan file audio eksternal
+        /*
+        function playRomanticMusic() {
+            const audio = document.createElement('audio');
+            audio.src = 'https://example.com/romantic-music.mp3';
+            audio.play().catch(e => console.log('Audio play blocked by browser'));
+        }
+        */
+    </script>
+</body>
+</html>
